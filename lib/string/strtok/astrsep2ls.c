@@ -7,4 +7,4 @@
 #include "string/strtok/astrsep2ls.h"
 
 
-extern inline char **astrsep2ls(char *restrict s, const char *restrict delim);
+extern inline _Optional char *_Optional *astrsep2ls(char *restrict s, const char *restrict delim);
