@@ -20,10 +20,10 @@
  * Linked list entry.
  */
 struct commonio_entry {
-	/*@null@*/char *line;
-	/*@null@*/void *eptr;		/* struct passwd, struct spwd, ... */
-	/*@dependent@*/ /*@null@*/struct commonio_entry *prev;
-	/*@owned@*/ /*@null@*/struct commonio_entry *next;
+	_Optional char *line;
+	_Optional void *eptr;		/* struct passwd, struct spwd, ... */
+	/*@dependent@*/ _Optional struct commonio_entry *prev;
+	/*@owned@*/ _Optional struct commonio_entry *next;
 	bool changed:1;
 };
 
@@ -35,12 +35,12 @@ struct commonio_ops {
 	 * Make a copy of the object (for example, struct passwd)
 	 * and all strings pointed by it, in malloced memory.
 	 */
-	/*@null@*/ /*@only@*/void *(*cio_dup)(const void *);
+	_Optional /*@only@*/void *(*cio_dup)(const void *);
 
 	/*
 	 * free() the object including any strings pointed by it.
 	 */
-	void (*cio_free)(/*@only@*/void *);
+	void (*cio_free)(/*@only@*/_Optional void *);
 
 	/*
 	 * Return the name of the object (for example, pw_name
@@ -66,8 +66,8 @@ struct commonio_ops {
 	 * is open or before it is closed.
 	 * They return 0 on failure and 1 on success.
 	 */
-	/*@null@*/int (*cio_open_hook)(void);
-	/*@null@*/int (*cio_close_hook)(void);
+	_Optional typeof(int (void))  *cio_open_hook;
+	_Optional typeof(int (void))  *cio_close_hook;
 };
 
 /*
@@ -87,10 +87,10 @@ struct commonio_db {
 	/*
 	 * Currently open file stream.
 	 */
-	/*@dependent@*/ /*@null@*/FILE *fp;
+	/*@dependent@*/ _Optional FILE *fp;
 
 #ifdef WITH_SELINUX
-	/*@null@*/char *scontext;
+	_Optional char *scontext;
 #endif
 	/*
 	 * Default permissions and owner for newly created data file.
@@ -101,9 +101,9 @@ struct commonio_db {
 	/*
 	 * Head, tail, current position in linked list.
 	 */
-	/*@owned@*/ /*@null@*/struct commonio_entry *head;
-	/*@dependent@*/ /*@null@*/struct commonio_entry *tail;
-	/*@dependent@*/ /*@null@*/struct commonio_entry *cursor;
+	/*@owned@*/ _Optional struct commonio_entry *head;
+	/*@dependent@*/ _Optional struct commonio_entry *tail;
+	/*@dependent@*/ _Optional struct commonio_entry *cursor;
 
 	/*
 	 * Various flags.
@@ -121,14 +121,14 @@ extern int commonio_lock (struct commonio_db *);
 extern int commonio_lock_nowait (struct commonio_db *, bool log);
 extern int do_fcntl_lock (const char *file, bool log, short type);
 extern int commonio_open (struct commonio_db *, int);
-extern /*@observer@*/ /*@null@*/const void *commonio_locate (struct commonio_db *, const char *);
+extern /*@observer@*/ _Optional const void *commonio_locate (struct commonio_db *, const char *);
 extern int commonio_update (struct commonio_db *, const void *);
 #ifdef ENABLE_SUBIDS
 extern int commonio_append (struct commonio_db *, const void *);
 #endif				/* ENABLE_SUBIDS */
 extern int commonio_remove (struct commonio_db *, const char *);
 extern int commonio_rewind (struct commonio_db *);
-extern /*@observer@*/ /*@null@*/const void *commonio_next (struct commonio_db *);
+extern /*@observer@*/ _Optional const void *commonio_next (struct commonio_db *);
 extern int commonio_close (struct commonio_db *, bool);
 extern int commonio_unlock (struct commonio_db *, bool);
 extern void commonio_del_entry (struct commonio_db *,

@@ -53,7 +53,7 @@ bool
 is_valid_hash(const char *hash)
 {
 	// Password temporarily locked
-	hash = strprefix(hash, "!") ?: hash;
+	hash = &*(strprefix(hash, "!") ?: hash);
 
 	// Passwordless account; discouraged
 	if (streq(hash, ""))
