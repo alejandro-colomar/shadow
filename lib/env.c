@@ -72,9 +72,10 @@ void initenv (void)
 }
 
 
-void addenv (const char *string, /*@null@*/const char *value)
+void addenv (const char *string, _Optional const char *value)
 {
-	char    *cp, *newstring;
+	_Optional char  *cp;
+	char            *newstring;
 	size_t  i, n;
 
 	if (NULL != value) {
@@ -131,10 +132,12 @@ void addenv (const char *string, /*@null@*/const char *value)
 
 	if ((newenvc & (NEWENVP_STEP - 1)) == 0) {
 		bool  update_environ;
+		char *_Optional *p;
 
 		update_environ = (environ == newenvp);
 
-		newenvp = xrealloc_T(newenvp, newenvc + NEWENVP_STEP, char *);
+		p = newenvp;
+		newenvp = xrealloc_T(p, newenvc + NEWENVP_STEP, char *);
 
 		/*
 		 * If this is our current environment, update
@@ -160,7 +163,7 @@ void set_env (int argc, char *const *argv)
 {
 	int   noname = 1;
 	char  variable[1024];
-	char  *cp;
+	_Optional char  *cp;
 
 	for (; argc > 0; argc--, argv++) {
 		if (strlen(*argv) >= sizeof(variable)) {

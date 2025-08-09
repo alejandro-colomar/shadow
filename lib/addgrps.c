@@ -37,7 +37,7 @@ int
 add_groups(const char *list)
 {
 	char    *dup;
-	gid_t   *gids;
+	_Optional gid_t   *gids;
 	size_t  n;
 
 	gids = agetgroups(&n);
@@ -65,12 +65,12 @@ add_groups(const char *list)
 				continue;
 			}
 
-			LSEARCH(gid_t, &grp->gr_gid, gids, &n);
+			LSEARCH(gid_t, &grp->gr_gid, &*gids, &n);
 		}
 	}
 	free(dup);
 
-	if (setgroups(n, gids) == -1) {
+	if (setgroups(n, &*gids) == -1) {
 		fprinte(log_get_logfd(), "setgroups");
 		goto free_gids;
 	}

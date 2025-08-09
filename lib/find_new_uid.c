@@ -158,9 +158,9 @@ static int check_uid(const uid_t uid,
  */
 int find_new_uid(bool sys_user,
                  uid_t *uid,
-                 /*@null@*/uid_t const *preferred_uid)
+                 _Optional uid_t const *preferred_uid)
 {
-	bool *used_uids;
+	_Optional bool *used_uids;
 	const struct passwd *pwd;
 	uid_t uid_min, uid_max, preferred_min;
 	uid_t id;
@@ -300,7 +300,7 @@ int find_new_uid(bool sys_user,
 
 		/* Search through all of the IDs in the range */
 		for (id = lowest_found; id >= uid_min; id--) {
-			result = check_uid (id, uid_min, uid_max, used_uids);
+			result = check_uid (id, uid_min, uid_max, &*used_uids);
 			if (result == 0) {
 				/* This UID is available. Return it. */
 				*uid = id;
@@ -346,7 +346,7 @@ int find_new_uid(bool sys_user,
 		 */
 		if (lowest_found != uid_max) {
 			for (id = uid_max; id >= uid_min; id--) {
-				result = check_uid (id, uid_min, uid_max, used_uids);
+				result = check_uid (id, uid_min, uid_max, &*used_uids);
 				if (result == 0) {
 					/* This UID is available. Return it. */
 					*uid = id;
@@ -409,7 +409,7 @@ int find_new_uid(bool sys_user,
 
 		/* Search through all of the IDs in the range */
 		for (id = highest_found; id <= uid_max; id++) {
-			result = check_uid (id, uid_min, uid_max, used_uids);
+			result = check_uid (id, uid_min, uid_max, &*used_uids);
 			if (result == 0) {
 				/* This UID is available. Return it. */
 				*uid = id;
@@ -455,7 +455,7 @@ int find_new_uid(bool sys_user,
 		 */
 		if (highest_found != uid_min) {
 			for (id = uid_min; id <= uid_max; id++) {
-				result = check_uid (id, uid_min, uid_max, used_uids);
+				result = check_uid (id, uid_min, uid_max, &*used_uids);
 				if (result == 0) {
 					/* This UID is available. Return it. */
 					*uid = id;

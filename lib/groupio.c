@@ -28,13 +28,13 @@
 #include <assert.h>
 
 
-static /*@null@*/struct commonio_entry *merge_group_entries (
-	/*@null@*/ /*@returned@*/struct commonio_entry *gr1,
-	/*@null@*/struct commonio_entry *gr2);
+static _Optional struct commonio_entry *merge_group_entries (
+	_Optional /*@returned@*/struct commonio_entry *gr1,
+	_Optional struct commonio_entry *gr2);
 static int split_groups (unsigned int max_members);
 static int group_open_hook (void);
 
-static /*@null@*/ /*@only@*/void *group_dup (const void *ent)
+static _Optional /*@only@*/void *group_dup (const void *ent)
 {
 	return __gr_dup(ent);
 }
@@ -142,14 +142,14 @@ int gr_open (int mode)
 	return commonio_open (&group_db, mode);
 }
 
-/*@observer@*/ /*@null@*/const struct group *gr_locate (const char *name)
+/*@observer@*/ _Optional const struct group *gr_locate (const char *name)
 {
 	return commonio_locate (&group_db, name);
 }
 
-/*@observer@*/ /*@null@*/const struct group *gr_locate_gid (gid_t gid)
+/*@observer@*/ _Optional const struct group *gr_locate_gid (gid_t gid)
 {
-	const struct group *grp;
+	_Optional const struct group *grp;
 
 	gr_rewind ();
 	while (   ((grp = gr_next ()) != NULL)
@@ -174,7 +174,7 @@ int gr_rewind (void)
 	return commonio_rewind (&group_db);
 }
 
-/*@observer@*/ /*@null@*/const struct group *gr_next (void)
+/*@observer@*/ _Optional const struct group *gr_next (void)
 {
 	return commonio_next (&group_db);
 }
@@ -194,7 +194,7 @@ void __gr_set_changed (void)
 	group_db.changed = true;
 }
 
-/*@dependent@*/ /*@null@*/struct commonio_entry *__gr_get_head (void)
+/*@dependent@*/ _Optional struct commonio_entry *__gr_get_head (void)
 {
 	return group_db.head;
 }
@@ -250,7 +250,7 @@ gr_sort(void)
 static int group_open_hook (void)
 {
 	unsigned int max_members = getdef_unum("MAX_MEMBERS_PER_GROUP", 0);
-	struct commonio_entry *gr1, *gr2;
+	_Optional struct commonio_entry *gr1, *gr2;
 
 	if (0 == max_members) {
 		return 1;
@@ -258,8 +258,8 @@ static int group_open_hook (void)
 
 	for (gr1 = group_db.head; NULL != gr1; gr1 = gr1->next) {
 		for (gr2 = gr1->next; NULL != gr2; gr2 = gr2->next) {
-			struct group *g1 = gr1->eptr;
-			struct group *g2 = gr2->eptr;
+			_Optional struct group *g1 = gr1->eptr;
+			_Optional struct group *g2 = gr2->eptr;
 			if (NULL != g1 &&
 			    NULL != g2 &&
 			    streq(g1->gr_name, g2->gr_name) &&
@@ -298,12 +298,12 @@ static int group_open_hook (void)
  * the modified first entry on success, or NULL on failure (with errno
  * set).
  */
-static /*@null@*/struct commonio_entry *merge_group_entries (
-	/*@null@*/ /*@returned@*/struct commonio_entry *gr1,
-	/*@null@*/struct commonio_entry *gr2)
+static _Optional struct commonio_entry *merge_group_entries (
+	_Optional  /*@returned@*/struct commonio_entry *gr1,
+	_Optional struct commonio_entry *gr2)
 {
-	char          *new_line;
-	char          **new_members;
+	_Optional char  *new_line;
+	char *_Optional *new_members;
 	size_t        i;
 	size_t        members;
 	struct group  *gptr1;
@@ -352,7 +352,7 @@ static /*@null@*/struct commonio_entry *merge_group_entries (
 
 	members = lslen(gptr1->gr_mem);
 	for (i=0; NULL != gptr2->gr_mem[i]; i++) {
-		char **pmember = new_members;
+		char *_Optional *pmember = new_members;
 		while (NULL != *pmember) {
 			if (streq(*pmember, gptr2->gr_mem[i])) {
 				break;

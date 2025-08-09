@@ -7,4 +7,4 @@
 #include "exit_if_null.h"
 
 
-extern inline void exit_if_null_(void *p);
+extern inline void exit_if_null_(_Optional void *p);

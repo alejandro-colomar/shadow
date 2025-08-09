@@ -28,15 +28,15 @@
 	__auto_type  p_ = p;                                          \
 	                                                              \
 	exit_if_null_(p_);                                            \
-	p_;                                                           \
+	&*p_;                                                         \
 })
 
 
-inline void exit_if_null_(void *p);
+inline void exit_if_null_(_Optional void *p);
 
 
 inline void
-exit_if_null_(void *p)
+exit_if_null_(_Optional void *p)
 {
 	if (p == NULL) {
 		fprinte(log_get_logfd(), "%s", log_get_progname());

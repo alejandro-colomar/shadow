@@ -24,16 +24,16 @@
  * The string may be a valid GID or a valid groupname.
  * If the group does not exist on the system, NULL is returned.
  */
-extern /*@only@*//*@null@*/struct group *
-getgr_nam_gid(/*@null@*/const char *grname)
+extern /*@only@*/_Optional struct group *
+getgr_nam_gid(_Optional const char *grname)
 {
 	gid_t  gid;
 
 	if (NULL == grname)
 		return NULL;
 
-	if (get_gid(grname, &gid) == 0)
+	if (get_gid(&*grname, &gid) == 0)
 		return xgetgrgid(gid);
-	return xgetgrnam(grname);
+	return xgetgrnam(&*grname);
 }
 
